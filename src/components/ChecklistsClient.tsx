@@ -19,8 +19,8 @@ type Req = {
 type Rule = { id: string; checklist: string; title: string; subtype: string | null; subject: string };
 type Resp = { rules: Rule[]; entities: string[]; cadences?: Record<string, string>; years: number[]; quarters: boolean; counts: Record<string, number>; matched: number; rows: Req[]; canWrite: boolean };
 type Cand = { page?: number | null; kind: string; stage: string | null; status: string | null; date: string | null; satisfying: boolean; partner_conf: string | null; is_primary: boolean; doc: Doc; location?: string | null; location_folder_id?: string | null; other_locations?: number | null };
-type State = { rule: string; entity: string | null; fy: number | null; q: number | null; cadence: string | null; results: string[]; sort: string; dir: "asc" | "desc"; pageSize: number; widths: Record<string, number>; tab: "rows" | "gaps" };
-const DEFAULT: State = { rule: "LP-SUB", entity: null, fy: null, q: null, cadence: null, results: [], sort: "urgency", dir: "asc", pageSize: 25, widths: {}, tab: "rows" };
+type State = { rule: string; entity: string | null; fy: number | null; q: number | null; period: string | null; fyFrom: number | null; fyTo: number | null; cadence: string | null; results: string[]; sort: string; dir: "asc" | "desc"; pageSize: number; widths: Record<string, number>; tab: "rows" | "gaps" };
+const DEFAULT: State = { rule: "LP-SUB", entity: null, fy: null, q: null, period: null, fyFrom: null, fyTo: null, cadence: null, results: [], sort: "urgency", dir: "asc", pageSize: 25, widths: {}, tab: "rows" };
 
 export const RESULT: Record<string, { label: string; cls: string; dot: string }> = {
   met: { label: "Met", cls: "res-met", dot: "🟢" },
@@ -101,13 +101,16 @@ export function ChecklistsClient() {
       setSt(s); setReady(true);
     })();
   }, []);
-  const loadKey = JSON.stringify({ r: st.rule, e: st.entity, f: st.fy, q: st.q, c: st.cadence, rs: st.results, s: st.sort, d: st.dir, p: st.pageSize, page });
+  const loadKey = JSON.stringify({ r: st.rule, e: st.entity, f: st.fy, q: st.q, pr: st.period, ff: st.fyFrom, ft: st.fyTo, c: st.cadence, rs: st.results, s: st.sort, d: st.dir, p: st.pageSize, page });
   const load = useCallback(async () => {
     const id = ++reqId.current;
     const u = new URLSearchParams({ rule: st.rule, sort: st.sort, dir: st.dir, pageSize: String(st.pageSize), page: String(page) });
     if (st.entity) u.set("entity", st.entity);
     if (st.fy) u.set("fy", String(st.fy));
     if (st.q) u.set("q", String(st.q));
+    if (st.period) u.set("period", st.period);           // CAT-WO-19: same period key as Find
+    if (st.fyFrom) u.set("fy_from", String(st.fyFrom));
+    if (st.fyTo) u.set("fy_to", String(st.fyTo));
     if (st.cadence) u.set("cadence", st.cadence);
     if (st.results.length) u.set("result", st.results.join(","));
     try {
@@ -157,12 +160,12 @@ export function ChecklistsClient() {
         <div className="seg" role="tablist" aria-label="Checklist">
           {[["lp_subscriptions", "LP subscriptions"], ["fund_level", "Fund-level set"]].map(([k, l]) => (
             <button key={k} role="tab" aria-selected={checklist === k} className={checklist === k ? "on" : ""}
-              onClick={() => upd({ rule: k === "fund_level" ? "AUDITED-FS" : "LP-SUB", fy: null, q: null, cadence: null, results: [], tab: k === "fund_level" ? st.tab : "rows" })}>{l}</button>
+              onClick={() => upd({ rule: k === "fund_level" ? "AUDITED-FS" : "LP-SUB", fy: null, q: null, period: null, fyFrom: null, fyTo: null, cadence: null, results: [], tab: k === "fund_level" ? st.tab : "rows" })}>{l}</button>
           ))}
         </div>
         <div className="seg" aria-label="Requirement">
           {(data?.rules ?? []).filter((r) => r.checklist === checklist).map((r) => (
-            <button key={r.id} className={st.rule === r.id ? "on" : ""} onClick={() => upd({ rule: r.id, fy: null, q: null, cadence: null, results: [] })} title={r.subtype ? `Datum ${r.subtype}` : "catalog-only (no Datum subtype)"}>{r.title}</button>
+            <button key={r.id} className={st.rule === r.id ? "on" : ""} onClick={() => upd({ rule: r.id, fy: null, q: null, period: null, fyFrom: null, fyTo: null, cadence: null, results: [] })} title={r.subtype ? `Datum ${r.subtype}` : "catalog-only (no Datum subtype)"}>{r.title}</button>
           ))}
         </div>
         <label className="cap">Scope
@@ -179,9 +182,16 @@ export function ChecklistsClient() {
           <select className="input" value={st.fy ?? ""} onChange={(e) => upd({ fy: e.target.value ? Number(e.target.value) : null })}>
             <option value="">All</option>{data.years.map((y) => <option key={y} value={y}>{y}</option>)}
           </select></label> : null}
-        {data?.quarters ? <label className="cap">Quarter
-          <select className="input" value={st.q ?? ""} onChange={(e) => upd({ q: e.target.value ? Number(e.target.value) : null })}>
-            <option value="">All</option>{[1, 2, 3, 4].map((q) => <option key={q} value={q}>Q{q}</option>)}
+        {data?.years.length ? <label className="cap">Period
+          <select className="input" value={st.period ?? (st.q ? `q${st.q}` : "")} onChange={(e) => upd({ period: e.target.value || null, q: null })}>
+            <option value="">All</option><option value="fy">FY</option>{[1, 2, 3, 4].map((q) => <option key={q} value={`q${q}`}>Q{q}</option>)}
+          </select></label> : null}
+        {data?.years.length ? <label className="cap">Years
+          <select className="input" value={st.fyFrom ?? ""} aria-label="From fiscal year" onChange={(e) => upd({ fyFrom: e.target.value ? Number(e.target.value) : null })}>
+            <option value="">from</option>{[...data.years].sort().map((y) => <option key={y} value={y}>{y}</option>)}
+          </select>
+          <select className="input" value={st.fyTo ?? ""} aria-label="To fiscal year" onChange={(e) => upd({ fyTo: e.target.value ? Number(e.target.value) : null })}>
+            <option value="">to</option>{[...data.years].sort().map((y) => <option key={y} value={y}>{y}</option>)}
           </select></label> : null}
         {FUND_LEVEL.has(st.rule) ? (
           <div className="seg" role="tablist" aria-label="View" style={{ marginLeft: "auto" }}>
@@ -204,7 +214,7 @@ export function ChecklistsClient() {
       </div>
       {err ? <div className="status error" role="alert">Could not load the checklist: {err}.</div> : null}
       {st.tab === "gaps" && FUND_LEVEL.has(st.rule)
-        ? <Gaps rule={st.rule} entity={st.entity} cadence={st.cadence} onCell={(e, fy, q) => { upd({ entity: e, fy, q, results: [] }); setSt((s) => ({ ...s, tab: "rows" })); }} />
+        ? <Gaps rule={st.rule} entity={st.entity} cadence={st.cadence} onCell={(e, fy, q) => { upd({ entity: e, fy, q, period: null, fyFrom: null, fyTo: null, results: [] }); setSt((s) => ({ ...s, tab: "rows" })); }} />
         : (
           <div className={open ? "find with-panel" : "find"}>
             <section className="card list-card" aria-label="Requirements">

@@ -49,6 +49,7 @@ export interface Row {
   subject_candidates?: string[] | null;
   subject_reasons?: string[] | null;     // CAT-WO-06: Match subject reason codes (content)
   content_disagrees?: string[] | null;   // CAT-WO-06: fiscal_year / period / entity
+  period_disagrees?: string[] | null;    // CAT-WO-19: sources_year / sources_period / catalog_year / catalog_period / undated_event / ambiguous
   signed_date: string | null;
   effective_date: string | null;
   is_primary: boolean | null;

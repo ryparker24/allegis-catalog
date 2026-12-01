@@ -12,11 +12,13 @@ import { SubjectForm } from "./SubjectForm";
 import { LinkVersionsLane } from "./Versions";
 import { VOCAB, display, type VocabList } from "@/lib/vocab";
 
-type Counts = { content_disagrees?: number; portal_kind_conflict?: number; link_versions?: number; match_subject?: number; stage_unknown?: number; status_unknown?: number; low_confidence_executed?: number; no_kind?: number; open_total?: number; reviewed_today?: number; reviewed_total?: number; review_total?: number };
+type Counts = { period_disagrees?: number; content_disagrees?: number; portal_kind_conflict?: number; link_versions?: number; match_subject?: number; stage_unknown?: number; status_unknown?: number; low_confidence_executed?: number; no_kind?: number; open_total?: number; reviewed_today?: number; reviewed_total?: number; review_total?: number };
 export type Resp = { counts: Counts; page: number; pageSize?: number; matched?: number; nextPage: number | null; pageRows: number; rows: Row[]; notShown: NotShown; canWrite: boolean };
 
 // lane order as shown (R-022: "Status unknown" right after signing stage unknown)
-const REASON: Record<string, string> = { stage_unknown: "Stage unknown", status_unknown: "Status unknown", low_confidence_executed: "Fully executed (low confidence)", no_kind: "No kind", match_subject: "Match subject", content_disagrees: "Content disagrees" };
+const REASON: Record<string, string> = { stage_unknown: "Stage unknown", status_unknown: "Status unknown", low_confidence_executed: "Fully executed (low confidence)", no_kind: "No kind", match_subject: "Match subject", content_disagrees: "Content disagrees", period_disagrees: "Period disagrees" };
+/** CAT-WO-19 reason codes (ops.period_check.disagrees) */
+const PERIOD_WHY: Record<string, string> = { sources_year: "folder, name or page 1 give different years", sources_period: "folder, name or page 1 give different periods", catalog_year: "the found year differs from the catalog's", catalog_period: "the found period differs from the catalog's", undated_event: "a notice with no date", ambiguous: "two periods in one name or folder" };
 // CAT-WO-06: why a content candidate is in Match subject (codes from the reader; never page text)
 const SUBJECT_REASON: Record<string, string> = {
   NO_ROSTER_MATCH: "no roster partner found on the page", NOT_IN_FUND: "the name belongs to a partner of another fund",
@@ -45,7 +47,7 @@ export type ReviewListState = {
   widths: Record<string, number>;
 };
 // CAT-WO-15: real review = every lane but the two rule-round backlogs (no kind, status unknown); the default list shows it
-export const REVIEW_LANES = ["stage_unknown", "low_confidence_executed", "match_subject", "content_disagrees"];
+export const REVIEW_LANES = ["stage_unknown", "low_confidence_executed", "match_subject", "content_disagrees", "period_disagrees"];
 export const BACKLOG: Record<string, string> = { no_kind: "No kind", status_unknown: "Status unknown" };
 export const DEFAULT_LIST: ReviewListState = { lanes: REVIEW_LANES, filters: {}, sort: { col: "queue", dir: "asc" }, pageSize: 25, widths: {} };
 const sameLanes = (a: string[], b: string[]) => a.length === b.length && a.every((x) => b.includes(x));
@@ -74,6 +76,7 @@ function why(r: Row): string {
     if (r.subject_reasons?.length) parts.push(r.subject_reasons.map((x) => SUBJECT_REASON[x] ?? x).join("; "));
   }
   else if (r.queue_reason === "content_disagrees") parts.push(`page 1 shows a different ${(r.content_disagrees ?? []).map((x) => DISAGREE[x] ?? x).join(", ")}; check it and confirm or correct (nothing was overwritten)`);
+  else if (r.queue_reason === "period_disagrees") parts.push(`${(r.period_disagrees ?? []).map((x) => PERIOD_WHY[x] ?? x).join("; ")}; check the Fiscal year / Period and confirm or correct (nothing was overwritten)`);
   else if (r.queue_reason !== "no_kind" && r.queue_reason !== "status_unknown") parts.push("no scan signals");
   return parts.join(" · ");
 }
@@ -357,6 +360,7 @@ export function ReviewView({ data, cur, skipped, form, busy, msg, loadError, set
         <Kpi cap="Executed, low confidence" n={c.low_confidence_executed ?? 0} exp="Marked fully executed, but the scan isn't sure." on={list.lanes.includes("low_confidence_executed")} onClick={setList ? () => toggleLane("low_confidence_executed") : undefined} />
         <Kpi cap="Match subject" n={c.match_subject ?? 0} exp="Which roster partner is this document about? (R-026)" on={list.lanes.includes("match_subject")} onClick={setList ? () => toggleLane("match_subject") : undefined} />
         <Kpi cap="Content disagrees" n={c.content_disagrees ?? 0} exp="Page 1 shows a different fiscal year, period or entity than the catalog. Nothing was overwritten: check it." on={list.lanes.includes("content_disagrees")} onClick={setList ? () => toggleLane("content_disagrees") : undefined} />
+        <Kpi cap="Period disagrees" n={c.period_disagrees ?? 0} exp="Folder, file name, page 1 or the catalog give different fiscal years or periods, or a notice has no date. Nothing was overwritten: check it." on={list.lanes.includes("period_disagrees")} onClick={setList ? () => toggleLane("period_disagrees") : undefined} />
         <Kpi cap="Link versions" n={c.link_versions ?? 0} exp="Proposed version families: accept, split or pick the current one." on={versionsLane} onClick={setList ? () => setVersionsLane((x) => !x) : undefined} />
         <Kpi cap="Portal kind conflict" n={c.portal_kind_conflict ?? 0} exp="Posted in a portal as one document type, but the catalog's kind differs. The kind is not changed: check it." onClick={() => { window.location.href = "/?portal_conflict=1"; }} />
         <Kpi cap="Reviewed today" n={c.reviewed_today ?? 0} exp="Confirmed or marked wrong since midnight." />
