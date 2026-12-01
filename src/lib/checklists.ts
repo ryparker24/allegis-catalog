@@ -46,6 +46,8 @@ export function linkEdits(key: string, live: Pick<LiveValues, "entities">): Edit
   return out;
 }
 /** CAT-WO-13 (R-058): how often a rule expects a document per entity (ops.requirement_cadence; no row = annual) */
+/** CAT-WO-19: Find's Period codes (labels: FY / Q1-Q4) */
+export const PERIODS = ["fy", "q1", "q2", "q3", "q4"] as const;
 export const CADENCES = ["quarterly", "annual", "none"] as const;
 export const RESULTS = ["missing", "on_file", "none_found", "met", "not_required", "no_roster", "applicability_not_set"] as const;
 const SORT: Record<string, string> = {
@@ -60,6 +62,8 @@ export const PAGE_SIZES = [10, 25, 100];
 export class SpecError extends Error {}
 export interface ChecklistSpec {
   rule: string; entity: string | null; fy: number | null; q: number | null; results: string[]; cadence: string | null;
+  /** CAT-WO-19: the same period key as Find (fy = the annual row, q1..q4 = that quarter) and a fiscal-year range */
+  period: string | null; fyFrom: number | null; fyTo: number | null;
   sort: { col: string; dir: "asc" | "desc" }; page: number; pageSize: number;
 }
 
@@ -72,6 +76,14 @@ export function parseChecklistSpec(u: URLSearchParams): ChecklistSpec {
   if (fy !== null && !(Number.isInteger(fy) && fy >= 1990 && fy <= 2100)) throw new SpecError("fy");
   const q = u.get("q") ? Number(u.get("q")) : null;
   if (q !== null && ![1, 2, 3, 4].includes(q)) throw new SpecError("q");
+  const period = u.get("period") || null;
+  if (period !== null && !(PERIODS as readonly string[]).includes(period)) throw new SpecError("period");
+  const yr = (k: string) => {
+    const v = u.get(k) ? Number(u.get(k)) : null;
+    if (v !== null && !(Number.isInteger(v) && v >= 1990 && v <= 2100)) throw new SpecError(k);
+    return v;
+  };
+  const fyFrom = yr("fy_from"), fyTo = yr("fy_to");
   const cadence = u.get("cadence") || null;
   if (cadence && !(CADENCES as readonly string[]).includes(cadence)) throw new SpecError("cadence");
   const results = (u.get("result") ?? "").split(",").filter(Boolean);
@@ -81,7 +93,7 @@ export function parseChecklistSpec(u: URLSearchParams): ChecklistSpec {
   const pageSize = Number(u.get("pageSize") ?? 25);
   if (!PAGE_SIZES.includes(pageSize)) throw new SpecError("pageSize");
   const page = Math.max(0, Math.min(10_000, Number(u.get("page") ?? 0) || 0));
-  return { rule, entity, fy, q, results, cadence, sort: { col, dir: u.get("dir") === "desc" ? "desc" : "asc" }, page, pageSize };
+  return { rule, entity, fy, q, period, fyFrom, fyTo, results, cadence, sort: { col, dir: u.get("dir") === "desc" ? "desc" : "asc" }, page, pageSize };
 }
 
 export function checklistQuery(s: ChecklistSpec): { sql: string; countsSql: string; params: unknown[]; scopeParams: unknown[] } {
@@ -91,6 +103,10 @@ export function checklistQuery(s: ChecklistSpec): { sql: string; countsSql: stri
   if (s.entity) scope.push(`r.entity_code = ${p(s.entity)}`);
   if (s.fy !== null) scope.push(`r.fiscal_year = ${p(s.fy)}`);
   if (s.q !== null) scope.push(`r.fiscal_quarter = ${p(s.q)}`);
+  if (s.period === "fy") scope.push("r.fiscal_year IS NOT NULL AND r.fiscal_quarter IS NULL");
+  else if (s.period) scope.push(`r.fiscal_quarter = ${p(Number(s.period.slice(1)))}`);
+  if (s.fyFrom !== null) scope.push(`r.fiscal_year >= ${p(s.fyFrom)}`);
+  if (s.fyTo !== null) scope.push(`r.fiscal_year <= ${p(s.fyTo)}`);
   if (s.cadence) scope.push(`r.cadence = ${p(s.cadence)}`);
   const scopeParams = [...params];
   const where = [...scope];
@@ -133,7 +149,9 @@ export function checklistPref(x: unknown): Record<string, unknown> | null {
   const o = (x ?? {}) as Record<string, unknown>;
   try {
     const u = new URLSearchParams();
-    for (const k of ["rule", "entity", "fy", "q", "cadence", "sort", "dir", "pageSize"]) if (o[k] != null && o[k] !== "") u.set(k, String(o[k]));
+    for (const k of ["rule", "entity", "fy", "q", "period", "cadence", "sort", "dir", "pageSize"]) if (o[k] != null && o[k] !== "") u.set(k, String(o[k]));
+    if (o.fyFrom != null && o.fyFrom !== "") u.set("fy_from", String(o.fyFrom));
+    if (o.fyTo != null && o.fyTo !== "") u.set("fy_to", String(o.fyTo));
     if (Array.isArray(o.results)) u.set("result", (o.results as unknown[]).map(String).join(","));
     const s = parseChecklistSpec(u);
     const widths: Record<string, number> = {};
@@ -142,7 +160,7 @@ export function checklistPref(x: unknown): Record<string, unknown> | null {
       if (CHECKLIST_COLUMNS.includes(k) && Number.isFinite(n)) widths[k] = Math.max(60, Math.min(900, n));
     }
     const tab = o.tab === "gaps" ? "gaps" : "rows";
-    return { rule: s.rule, entity: s.entity, fy: s.fy, q: s.q, cadence: s.cadence, results: s.results, sort: s.sort.col, dir: s.sort.dir, pageSize: s.pageSize, widths, tab };
+    return { rule: s.rule, entity: s.entity, fy: s.fy, q: s.q, period: s.period, fyFrom: s.fyFrom, fyTo: s.fyTo, cadence: s.cadence, results: s.results, sort: s.sort.col, dir: s.sort.dir, pageSize: s.pageSize, widths, tab };
   } catch { return null; }
 }
 

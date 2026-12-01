@@ -6,7 +6,7 @@
 import { buildWhere, pageSizeOf, parseSpec, SpecError, type FindSpec } from "./find";
 
 // display order (R-022: "Status unknown" right after signing stage unknown); the default QUEUE order is queue_rank in the view
-export const LANES = ["stage_unknown", "status_unknown", "low_confidence_executed", "no_kind", "match_subject", "content_disagrees"] as const;
+export const LANES = ["stage_unknown", "status_unknown", "low_confidence_executed", "no_kind", "match_subject", "content_disagrees", "period_disagrees"] as const;   // + CAT-WO-19
 /** CAT-WO-15: rule-round backlogs - still browsable, never counted in the Review headline or badge (review_total) */
 export const BACKLOG_LANES = ["no_kind", "status_unknown"] as const;
 const SORT: Record<string, string> = {
@@ -58,7 +58,7 @@ export function reviewQuery(r: ReviewSpec, skip: string[], page: number): { sql:
     sql: `SELECT file_id, document_id, kind, entities, portcos, fiscal_year, period, stage, signed_date, effective_date, workstream, issuer,
                  tier, is_primary, modified_time, file_type_family, queue_reason, signals, confidence, stage_suggested,
                  requires_execution, status, subject_candidates, location, location_folder_id, other_locations,
-                 subject_reasons, content_disagrees
+                 subject_reasons, content_disagrees, period_disagrees
           FROM app.v_review_queue WHERE ${parts.join(" AND ")}
           ORDER BY ${order}, file_id LIMIT ${pageSize} OFFSET ${page * pageSize}`,
   };

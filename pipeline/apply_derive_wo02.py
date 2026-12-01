@@ -207,6 +207,10 @@ def run(conn, ruled=None, apply=True, log=print):
     # CAT-WO-16: BANK-L4 (bank statement entity from the account's last 4) - its signals are re-added after every derive
     import bank_wo16
     bank_wo16.nightly_step(conn, log=log)
+    # CAT-WO-19: fiscal period (PER-070/073/074, PER-101..109) - fills blank FY / Period / effective date after every derive
+    # (build_documents resets the rule fields each night); last, so the content fill and the audited-FS period come first
+    import period_wo19
+    period_wo19.nightly_step(conn, log=log)
     log(f"APPLIED: audited FS {len(afs_fy):,}, kinds {len(kinds):,}, execution cleared {len(not_exec):,}, issuers {len(issuers):,}, parties {len(parties):,} documents, status {len(status):,}")
     return c
 
