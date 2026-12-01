@@ -122,6 +122,8 @@ check("P1 a non-period-end date on a general kind counts as PER-110 (its own vet
       p.candidate(p.tokens("Cash Analysis - 2024.11.25"), "fund_analysis", ALL).rule == "PER-110"
       and p.candidate(p.tokens("Due 07.09.2021"), "capital_call_notice", ALL).rule == "PER-104"
       and p.candidate(p.tokens("Cash Analysis - 2024.11.25"), "fund_analysis", ALL - {"PER-110"}) is None)
+o = D(kind="legal_agreement", segments=["Legal", "Amendments"], name="Agreement amendment 2018.09.26.doc")
+check("P3 legal agreements (and amendments) are out by design: FY only", (o["w_fy"], o["w_per"]) == (2018, None), str(o))
 o = D(kind=None, name="x 2023-05 summary.xlsx", active=ALL - {"PER-111"})
 check("P2 PER-111 off -> a no-kind document gets the fiscal year only", (o["w_fy"], o["w_per"]) == (2023, None), str(o))
 

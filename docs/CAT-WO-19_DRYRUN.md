@@ -1,105 +1,105 @@
 # CAT-WO-19 · Fiscal period on Finance documents · dry run (throwaway)
 
-Run 2026-11-30 23:33 local on throwaway `catwo19-throwaway-r2` (from main; main untouched; the first throwaway `catwo19-throwaway` held the rule-tuning runs). No Drive reads or writes; no label writes (the label counts below are what the nightly re-sync WOULD write). Codes and counts only: no file, LP or partner names, no paths; samples are file ids, the derived values and the matched date / period token.
+Run 2026-11-30 23:38 local on throwaway `catwo19-throwaway-r2` (from main; main untouched; the first throwaway `catwo19-throwaway` held the rule-tuning runs). No Drive reads or writes; no label writes (the label counts below are what the nightly re-sync WOULD write). Codes and counts only: no file, LP or partner names, no paths; samples are file ids, the derived values and the matched date / period token.
 
 Steps on the throwaway: requirements rebuilt (baseline) -> snapshot before -> migration `019_wo19.sql` -> `pipeline/period_wo19.py --apply` -> requirements rebuilt -> snapshot after.
 
 Scope files (app.v_find_x, Finance drive + Confidential portal folders, not Revver, not Secrets and Tokens / ID): 48,903 before, 48,903 after. Scope documents checked: 40,704.
 
-## Summary and findings (for Ryan: rulings R-069..R-074 become final unless vetoed)
+## Summary and findings (re-run 2026-12-01: PER-110 stored inactive, legal agreements out by design)
 
-- **Period coverage, Finance:** files with no Period 35,080 -> **10,139** (typed: 26,834 -> **4,316**); no Fiscal year 4,069 -> 3,131;
-  no Effective date 46,859 -> 41,198. **Partner Portal:** no Period 1,192 -> 87. LP Portal 12 -> 11 (unchanged in practice).
-  No GP Portal folder holds catalog files today.
+Change from the first dry run (coordinator, pending Ryan): **PER-110** (a date on a non-monthly, non-event document -> quarter) is
+stored **inactive** (not deleted), and **legal_agreement** (amendments carry the same kind) joined the out-by-design list (Fiscal year
+only, no Period). PER-111 and everything else unchanged. The re-run cleared this pass's own earlier writes that no longer hold
+(quarter 1,418, FY 205, period end 1,413, FY flag 4), which also exercised the veto path. Two runs in a row give the same result.
+
+- **Period coverage, Finance:** files with no Period 35,080 -> **11,568** (typed: 26,834 -> **4,757**); no Fiscal year 4,069 -> 3,373;
+  no Effective date 46,859 -> 41,198. **Partner Portal:** no Period 1,192 -> **99**. **LP Portal:** 12 -> 11. No GP Portal folder holds
+  catalog files today.
 - **Blanks only:** 0 existing Period / Fiscal year values changed; no person-set value touched; nothing written to Drive.
 - **Biggest gaps closed (files, no Period before -> after):** K-1 10,909 -> 35 · bank statements 5,037 -> 32 · tax returns 2,150 -> 4 ·
   tax forms 1,664 -> 94 · capital call notices 1,075 -> 116 · invoices 1,519 -> 501 · workpapers 1,052 -> 495 · PBC requests 471 -> 0 ·
-  fund analysis 195 -> 14 · financial statements 528 -> 453 (most carry only a bare year).
-- **Per rule (documents, Period filled):** PER-070 annual 12,767 · PER-102 year-month 5,927 · PER-104 dates on monthly / event docs 1,676 ·
-  PER-110 dates on other kinds 1,426 · PER-103 period-end dates 937 · PER-105 FY / TY markers 323 · PER-101 quarters 28 ·
-  PER-106 year-end 11. Effective dates: PER-073 5,254 (statement month-end / invoice date) · PER-074 845 (notice date).
-  Tax year filled on 10,867 K-1s / returns / tax forms (R-069). Fiscal year filled on 856 documents.
-- **Period disagrees:** 780 documents with a reason; **712 open in the new lane** (the rest sit in an earlier lane). Review headline
-  (review_total) 2,472 on main -> 3,184 with the lane. Reasons: catalog year differs 292 · catalog period differs 166 · undated notice 134 ·
-  ambiguous 106 · sources give another period 102 / year 46.
-- **Checklists:** Met / Missing unchanged on every rule (a K-1 or audited FS with a blank Period already counted as annual; PCAPs already
-  had their quarter). The Checklists screen gains a Period filter (FY / Q1-Q4, the same codes as Find) and a fiscal-year range. Find
-  already has a Period facet, so its Filters panel is not touched (no overlap with CAT-WO-18).
-- **Labels:** the published Period field already has FY / Q1-Q4: **no Label manager step needed**. At the nightly re-sync 26,175 labelled
-  files would change (Period 26,047, Effective date 6,381, Fiscal year 950). The label-visibility guard currently fails (apply rights
-  changed 2026-12-01 06:16 UTC); this dry run made no label call, so it did not trip. Those writes wait for the guard.
-- **Scope counts vs the order:** today app.v_find_x has 46,966 Finance files (order: 47,762) and 1,937 files in the Confidential portal
-  folders (order: 820, likely counted before the CAT-WO-14 portal labelling).
+  fund analysis 195 -> 119 · no kind 8,281 -> 6,843 · legal agreements 523 -> 523 (out by design).
+- **Per rule (documents, Period filled; 21,808 in all):** PER-070 annual 12,767 · PER-102 year-month 6,014 · PER-104 dates on monthly /
+  event docs 1,676 · PER-103 period-end dates 960 · PER-105 FY / TY markers 348 · PER-101 quarters 28 · PER-106 year end 11 ·
+  PER-110 0 (inactive). Effective dates: PER-073 5,254 · PER-074 845. Tax year 10,867. Fiscal year 657. No-kind documents given a
+  Period (PER-111): 1,351.
+- **Period disagrees:** 543 documents with a reason; **584 files open in the lane** (the lane counts files, the reasons count
+  documents). Review headline (review_total) 2,472 on main -> 3,056. Reasons: catalog year 199 · catalog period 142 · undated notice 134 ·
+  sources period 53 · sources year 38 · ambiguous 33.
+- **Checklists:** Met / Missing unchanged on every rule. The Checklists screen gains a Period filter (FY / Q1-Q4, Find's codes) and a
+  fiscal-year range; Find's Filters panel is not touched (it already has Period; no overlap with CAT-WO-18).
+- **Labels:** no Label manager step needed (Period already has FY / Q1-Q4). At the nightly re-sync **24,705** labelled files would change
+  (Period 24,606, Effective date 6,381, Fiscal year 696). The label-visibility guard currently fails (apply rights changed 2026-12-01
+  06:16 UTC); this dry run made no label call and did not touch the guard. Those writes wait for it.
+- Side effect of PER-110 off: a dated name on an out-by-design or general document no longer gives its Fiscal year either (FY filled
+  657 vs 856 before); the year folder rules still give most of them a year.
 
-### Possible vetoes (each switches one rule row off)
+### Still open for Ryan
 
-- **PER-110** (widening beyond R-072's list): any non-period-end date in the name or parent folder of a non-monthly, non-event document
-  -> quarter of that date. 1,426 documents (no kind ~1,060, correspondence ~110, fund analysis ~107, legal agreements ~69, journal
-  imports ~38). For analyses and agreements the date is an as-of or signing date, not always the reporting period.
-- **PER-111** (no-kind documents get a Period): 2,261 documents with no kind get a Period (they would get the fiscal year only).
-- **legal_agreement** is not in the out-by-design list, so ~100 agreements / amendments get a quarter from their date. Adding it to the
-  out list is a one-line change if Ryan prefers.
-- **PER-073 on brokerage statements:** month-end Effective dates also go on the Schwab brokerage statements kept in Finance (kind bank_stmt).
+- **PER-110** stays inactive unless Ryan turns it on (1,426 documents would get a quarter from a document date).
+- **PER-111** (no-kind documents get a Period, 1,351) is active; a veto leaves them with the fiscal year only.
+- **PER-073** also puts month-end Effective dates on the brokerage statements in Finance (kind bank_stmt).
 
 ## Coverage per scope (files)
 
 | Scope | Files | No Period before | after | No Period (typed) before | after | No FY before | after | No eff. date before | after |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Finance | 46,966 | 35,080 | 10,139 | 26,834 | 4,316 | 4,069 | 3,131 | 46,859 | 41,198 |
-| Partner Portal | 1,661 | 1,192 | 87 | 1,168 | 76 | 37 | 25 | 1,632 | 912 |
+| Finance | 46,966 | 35,080 | 11,568 | 26,834 | 4,757 | 4,069 | 3,373 | 46,859 | 41,198 |
+| Partner Portal | 1,661 | 1,192 | 99 | 1,168 | 78 | 37 | 37 | 1,632 | 912 |
 | LP Portal | 276 | 12 | 11 | 1 | 0 | 11 | 11 | 276 | 276 |
 
 ## Coverage per kind (files, all scopes)
 
 | Kind | Files | No Period before | after | No FY before | after | No eff. date before | after |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| (no kind) | 12,511 | 8,281 | 5,845 | 1,728 | 1,391 | 12,511 | 12,511 |
+| (no kind) | 12,511 | 8,281 | 6,843 | 1,728 | 1,520 | 12,511 | 12,511 |
 | k1 | 11,198 | 10,909 | 35 | 35 | 35 | 11,169 | 11,169 |
 | bank_stmt | 5,043 | 5,037 | 32 | 70 | 12 | 5,043 | 36 |
-| financial_statements | 2,855 | 528 | 453 | 6 | 5 | 2,851 | 2,851 |
+| financial_statements | 2,855 | 528 | 450 | 6 | 5 | 2,851 | 2,851 |
 | tax_return | 2,177 | 2,150 | 4 | 4 | 4 | 2,151 | 2,151 |
 | tax_form | 1,671 | 1,664 | 94 | 94 | 94 | 1,664 | 1,664 |
 | invoice | 1,577 | 1,519 | 501 | 462 | 126 | 1,577 | 1,202 |
-| correspondence | 1,523 | 903 | 638 | 392 | 312 | 1,523 | 1,523 |
+| correspondence | 1,523 | 903 | 783 | 392 | 365 | 1,523 | 1,523 |
 | capital_statement | 1,472 | 1 | 1 | 0 | 0 | 1,472 | 1,472 |
-| quarterly_report | 1,349 | 94 | 79 | 0 | 0 | 1,349 | 1,349 |
-| workpaper | 1,142 | 1,052 | 495 | 26 | 25 | 1,142 | 1,142 |
+| quarterly_report | 1,349 | 94 | 90 | 0 | 0 | 1,349 | 1,349 |
+| workpaper | 1,142 | 1,052 | 495 | 26 | 26 | 1,142 | 1,142 |
 | capital_call_notice | 1,111 | 1,075 | 116 | 47 | 39 | 1,111 | 207 |
-| fund_analysis | 783 | 195 | 14 | 27 | 9 | 783 | 783 |
-| legal_agreement | 562 | 523 | 397 | 242 | 201 | 562 | 562 |
-| valuation_memo | 553 | 33 | 9 | 0 | 0 | 553 | 553 |
+| fund_analysis | 783 | 195 | 119 | 27 | 9 | 783 | 783 |
+| legal_agreement | 562 | 523 | 523 | 242 | 231 | 562 | 562 |
+| valuation_memo | 553 | 33 | 3 | 0 | 0 | 553 | 553 |
 | pbc_request | 471 | 471 | 0 | 0 | 0 | 471 | 471 |
 | audited_financial_statements | 410 | 0 | 0 | 0 | 0 | 360 | 360 |
-| subscription_agreement | 348 | 348 | 348 | 313 | 301 | 348 | 348 |
-| cap_table | 276 | 6 | 2 | 0 | 0 | 276 | 276 |
-| journal_import | 237 | 104 | 17 | 4 | 4 | 237 | 237 |
+| subscription_agreement | 348 | 348 | 348 | 313 | 306 | 348 | 348 |
+| cap_table | 276 | 6 | 4 | 0 | 0 | 276 | 276 |
+| journal_import | 237 | 104 | 57 | 4 | 4 | 237 | 237 |
 | formation_filing | 222 | 120 | 120 | 92 | 92 | 222 | 222 |
-| w9_w8 | 212 | 212 | 212 | 106 | 100 | 208 | 208 |
-| lpa | 156 | 148 | 148 | 90 | 72 | 140 | 140 |
-| gp_note | 149 | 143 | 90 | 83 | 83 | 149 | 149 |
+| w9_w8 | 212 | 212 | 212 | 106 | 103 | 208 | 208 |
+| lpa | 156 | 148 | 148 | 90 | 88 | 140 | 140 |
+| gp_note | 149 | 143 | 102 | 83 | 83 | 149 | 149 |
 | receipt | 123 | 120 | 12 | 13 | 6 | 123 | 46 |
-| operating_agreement | 100 | 100 | 100 | 71 | 60 | 100 | 100 |
-| lpa_amendment | 88 | 88 | 88 | 35 | 32 | 88 | 88 |
+| operating_agreement | 100 | 100 | 100 | 71 | 68 | 100 | 100 |
+| lpa_amendment | 88 | 88 | 88 | 35 | 35 | 88 | 88 |
 | distribution_notice | 72 | 72 | 20 | 2 | 0 | 72 | 55 |
 | side_letter | 70 | 70 | 70 | 57 | 57 | 70 | 70 |
-| template | 57 | 52 | 52 | 27 | 23 | 57 | 57 |
+| template | 57 | 52 | 52 | 27 | 26 | 57 | 57 |
 | vendor_contract | 51 | 51 | 51 | 18 | 18 | 51 | 51 |
-| board_materials | 45 | 13 | 10 | 2 | 2 | 45 | 45 |
+| board_materials | 45 | 13 | 13 | 2 | 2 | 45 | 45 |
 | safe_or_note | 39 | 3 | 1 | 1 | 1 | 39 | 39 |
-| purchase_agreement | 32 | 16 | 15 | 8 | 8 | 32 | 32 |
-| regulatory_filing | 32 | 32 | 27 | 4 | 3 | 32 | 32 |
-| ppm | 30 | 30 | 30 | 15 | 14 | 30 | 30 |
-| operating_agreement_amendment | 30 | 30 | 30 | 14 | 10 | 30 | 30 |
+| purchase_agreement | 32 | 16 | 16 | 8 | 8 | 32 | 32 |
+| regulatory_filing | 32 | 32 | 30 | 4 | 4 | 32 | 32 |
+| ppm | 30 | 30 | 30 | 15 | 15 | 30 | 30 |
+| operating_agreement_amendment | 30 | 30 | 30 | 14 | 11 | 30 | 30 |
 | wire_confirmation | 27 | 27 | 23 | 9 | 8 | 27 | 26 |
 | policy | 22 | 22 | 22 | 4 | 4 | 22 | 22 |
 | 409a | 13 | 0 | 0 | 0 | 0 | 13 | 13 |
 | board_consent | 13 | 5 | 5 | 2 | 2 | 13 | 13 |
 | escrow_notice | 13 | 7 | 7 | 0 | 0 | 13 | 13 |
-| ddq | 8 | 8 | 5 | 5 | 5 | 8 | 8 |
+| ddq | 8 | 8 | 6 | 5 | 5 | 8 | 8 |
 | nda | 8 | 8 | 8 | 8 | 8 | 8 | 8 |
 | merger_agreement | 7 | 6 | 6 | 0 | 0 | 7 | 7 |
-| loc_agreement | 7 | 6 | 5 | 1 | 1 | 7 | 7 |
-| minutes | 6 | 2 | 0 | 0 | 0 | 6 | 6 |
+| loc_agreement | 7 | 6 | 6 | 1 | 1 | 7 | 7 |
+| minutes | 6 | 2 | 2 | 0 | 0 | 6 | 6 |
 | investment_memo | 2 | 0 | 0 | 0 | 0 | 2 | 2 |
 
 Existing (non-blank) Period or Fiscal year values changed: **0** (must be 0: blanks only).
@@ -111,69 +111,69 @@ Existing (non-blank) Period or Fiscal year values changed: **0** (must be 0: bla
 | PER-070 | R-070 | annual | 12,767 | 0 | 0 | 13,138 |
 | PER-073 | R-073 | monthly | 0 | 0 | 5,254 | 5,254 |
 | PER-074 | R-074 | event | 0 | 0 | 845 | 845 |
-| PER-101 | R-072 | quarter | 28 | 8 | 0 | 7,025 |
-| PER-102 | R-072 | year_month | 5,927 | 385 | 0 | 6,531 |
-| PER-103 | R-072 | period_end_date | 937 | 48 | 0 | 1,282 |
+| PER-101 | R-072 | quarter | 28 | 41 | 0 | 7,154 |
+| PER-102 | R-072 | year_month | 6,014 | 386 | 0 | 6,708 |
+| PER-103 | R-072 | period_end_date | 960 | 53 | 0 | 1,308 |
 | PER-104 | R-072 | other_date | 1,676 | 173 | 0 | 1,687 |
-| PER-105 | R-072 | fy_marker | 323 | 2 | 0 | 993 |
+| PER-105 | R-072 | fy_marker | 348 | 2 | 0 | 1,018 |
 | PER-106 | R-072 | year_end | 11 | 0 | 0 | 20 |
-| PER-107 | R-072 | year_folder | 0 | 0 | 0 | 22,504 |
-| PER-108 | R-071 | page1 | 0 | 0 | 0 | 15 |
+| PER-107 | R-072 | year_folder | 0 | 0 | 0 | 22,697 |
+| PER-108 | R-071 | page1 | 0 | 0 | 0 | 5 |
 | PER-109 | R-071 | effective_date | 0 | 2 | 0 | 7 |
-| PER-110 | R-072 | other_date_general | 1,426 | 238 | 0 | 1,742 |
+| PER-110 | R-072 | other_date_general | 0 | 0 | 0 | 0 |
 | PER-111 | R-072 | no_kind_period | 0 | 0 | 0 | 0 |
 
-PER-111 (switch, no pattern of its own): documents with no kind given a Period: 2,261 (their tokens are counted under PER-101..110 above).
+PER-111 (switch, no pattern of its own): documents with no kind given a Period: 1,351 (their tokens are counted under PER-101..110 above).
 
 Period filled by PER-070 = annual kinds given Period FY (the year can come from any source or the catalog). PER-073 / PER-074 count effective dates; their periods are counted under the token's family (PER-101..104).
 
 ## Period disagrees (review lane)
 
-Documents with a reason: **780**; open in the lane (v_review_counts.period_disagrees, after earlier lanes): **712**; review_total 3,184, open_total 24,297.
+Documents with a reason: **543**; open in the lane (v_review_counts.period_disagrees, after earlier lanes): **584**; review_total 3,056, open_total 24,273.
 
 | Reason | Documents |
 |---|---:|
-| catalog_year — the catalog's fiscal year differs (not overwritten) | 292 |
-| catalog_period — the catalog's period differs (not overwritten) | 166 |
+| catalog_year — the catalog's fiscal year differs (not overwritten) | 199 |
+| catalog_period — the catalog's period differs (not overwritten) | 142 |
 | undated_event — event notice with no date (R-074) | 134 |
-| ambiguous — two periods in one source and no period otherwise | 106 |
-| sources_period — a later source gives another period | 102 |
-| sources_year — a later source gives another year (folder vs name vs page 1) | 46 |
+| sources_period — a later source gives another period | 53 |
+| sources_year — a later source gives another year (folder vs name vs page 1) | 38 |
+| ambiguous — two periods in one source and no period otherwise | 33 |
 
 Top kind x reason:
 
 | Kind | Reason | Documents |
 |---|---|---:|
-| (no kind) | catalog_year | 135 |
 | capital_call_notice | undated_event | 91 |
-| (no kind) | ambiguous | 65 |
-| (no kind) | catalog_period | 56 |
-| financial_statements | catalog_year | 49 |
-| (no kind) | sources_period | 42 |
+| (no kind) | catalog_year | 83 |
+| (no kind) | catalog_period | 42 |
 | financial_statements | catalog_period | 40 |
 | invoice | sources_period | 39 |
 | capital_statement | catalog_year | 28 |
 | capital_call_notice | ambiguous | 24 |
-| cap_table | catalog_year | 22 |
+| financial_statements | catalog_year | 21 |
+| cap_table | catalog_year | 19 |
 | wire_confirmation | undated_event | 18 |
 | distribution_notice | undated_event | 18 |
 | invoice | catalog_period | 18 |
 | fund_analysis | catalog_period | 15 |
 | regulatory_filing | catalog_year | 14 |
-| k1 | sources_year | 11 |
 | invoice | sources_year | 11 |
-| correspondence | sources_period | 10 |
-| cap_table | catalog_period | 10 |
-| (no kind) | sources_year | 8 |
+| k1 | sources_year | 11 |
 | invoice | catalog_year | 8 |
 | tax_form | sources_year | 8 |
-| quarterly_report | catalog_period | 7 |
+| cap_table | catalog_period | 8 |
 | escrow_notice | undated_event | 7 |
-| correspondence | catalog_period | 7 |
-| correspondence | catalog_year | 6 |
-| valuation_memo | ambiguous | 6 |
-| formation_filing | catalog_year | 5 |
+| quarterly_report | catalog_period | 7 |
+| lpa | catalog_year | 6 |
 | quarterly_report | catalog_year | 5 |
+| formation_filing | catalog_year | 5 |
+| fund_analysis | catalog_year | 4 |
+| correspondence | catalog_period | 4 |
+| (no kind) | sources_year | 4 |
+| receipt | sources_period | 4 |
+| (no kind) | sources_period | 4 |
+| correspondence | sources_period | 4 |
 
 ## Checklists Met / Missing (app.v_requirement, rebuilt before and after)
 
@@ -205,9 +205,9 @@ Rows whose result moved:
 
 ## Label writes the nightly re-sync would make (labelled files; NOT written)
 
-Labelled files changing: Fiscal year 950 · Period 26,047 · Effective date 6,381 · any of the three 26,175.
+Labelled files changing: Fiscal year 696 · Period 24,606 · Effective date 6,381 · any of the three 24,705.
 
-New Period label values: fy 15,728, q1 2,485, q2 2,655, q3 2,657, q4 2,522.
+New Period label values: fy 15,781, q1 2,132, q2 2,387, q3 2,210, q4 2,096.
 
 The published Period field already has fy / q1..q4 (and month / as_of / n_a): **no new label choice is needed** (R-073 keeps months in Effective date). Fiscal year and Effective date are free fields.
 
@@ -491,6 +491,7 @@ Label guard: since 2026-12-01 06:16 UTC the catalog labels' apply rights changed
 | 1R9L51CfBjSyxDgQlM7KlqaPpd6Zd0ZZ- | k1 | 2017 | fy |  | folder |  | 2017 |  |
 | 1yRBO-SW0VV4YWJwNcP_qvLy19yT4NJ8W | k1 | 2008 | fy |  | folder |  | 2008 |  |
 | 1n29S2MnrCilujsLRWiRgp1-mNyAU6LVo | tax_return | 2025 | fy |  | folder |  | 2025 |  |
+| 1KZaW9KTbik4wERxZD4iMJyFovSh310SZ | - | 2021 |  |  | folder |  | 2021 |  |
 | 1mXGEJzQwHS8qH7IId-r07ZFjz5YxRIPR | k1 | 2003 | fy |  | folder |  | 2003 |  |
 | 1pd1oFACp_TvbB3O1Z1gRqW2JlqKReqls | - | 2008 |  |  | folder |  | 2008 |  |
 | 1R6a3kWbOmb-q4A9aKdSJd6p3CEQ5_kTi | quarterly_report | 2013 |  |  | folder |  | 2013 |  |
@@ -508,27 +509,16 @@ Label guard: since 2026-12-01 06:16 UTC the catalog labels' apply rights changed
 | 1kRLF6_Qr3K-_rdP56ncLI2BZtSF-_l8d | - | 2014 | q3 |  | folder | name | 2014 |  |
 | 1Tmv_bMjjIh8iEMd0UAhjObLui-wFxOvQ | - | 2013 | q4 |  | folder | name | 2013 |  |
 | 1RdXsUXQkGZfagJmcWtRbu0JLQ5PhpVYw | tax_form | 2017 | fy |  | folder |  | 2017 |  |
-| 1GJcdC1KplvRFLHqFRFoDyQReI2jNSS1G | k1 | 2021 | fy |  | folder |  | 2021 |  |
 
 ### PER-108 (page1)
 
 | file_id | kind | FY | Period | Eff. date | FY from | Period from | Token | Disagrees |
 |---|---|---|---|---|---|---|---|---|
-| 1uS6JojnYwzPjzj6uHHBuInss7dzIdbnS | capital_statement | 2025 | q4 |  | folder | page1 | page1:period_end |  |
-| 1nPR_82vtzFFOZxxhWWln-wVE1kSbMhQK | capital_statement | 2025 | q4 |  | folder | page1 | page1:period_end |  |
 | 15nY9JjsPh8uoiT4o7-O3tCg5w4iPyjOh | k1 | 2024 | fy |  | page1 |  | page1:fiscal_year |  |
-| 1PaWKMePLmelADkpXrJQq1xK-E53Lt4vM | capital_statement | 2026 | q1 |  | page1 | page1 | page1:period_end |  |
-| 1ZPLjJ3LbLmXaLF2Z6thN9RI1iCEstwZA | capital_statement | 2026 | q2 |  | page1 | page1 | page1:period_end |  |
 | 1ZMbx6MoMjdLv60kpJQyCetXANKFMzu0T | k1 | 2024 | fy |  | page1 |  | page1:fiscal_year |  |
-| 1sVJzHjX1DnRgNwa5qjK3UaweJWPBMIC7 | capital_statement | 2026 | q2 |  | page1 | page1 | page1:period_end |  |
-| 1jDq4Yn2arYP63VqQ6bbWhplLtUQZ2mAm | capital_statement | 2026 | q1 |  | page1 | page1 | page1:period_end |  |
 | 19m0_uGuVQQdK_akpbs_6wNG_1e4XzomN | capital_statement | 2025 | q4 |  | folder | page1 | page1:period_end |  |
 | 12R1mHEwB5j64iHIqfjYyl0s0a8FGoJrn | k1 | 2024 | fy |  | page1 |  | page1:fiscal_year |  |
-| 1CCV0w5ZussXcgMSzy1qYKS6PhPGiVJyK | capital_statement | 2025 | q4 |  | folder | page1 | page1:period_end |  |
 | 1PA5veGhgIUT0429e1Mts3On3IRXhg8uP | k1 | 2024 | fy |  | page1 |  | page1:fiscal_year |  |
-| 1NCycZp57wR_RylDKV-mD8wMBQ7Pc7pb0 | capital_statement | 2025 | q4 |  | folder | page1 | page1:period_end |  |
-| 16VE3DgSOT3Ps3nbij86nJ7qdudCYA9aM | capital_statement | 2025 | q4 |  | folder | page1 | page1:period_end |  |
-| 1m7rp90p-h2k9AOyf-2NvgVTvYkjJ_1Fl | capital_statement | 2026 | q1 |  | page1 | page1 | page1:period_end |  |
 
 ### PER-109 (effective_date)
 
@@ -544,33 +534,7 @@ Label guard: since 2026-12-01 06:16 UTC the catalog labels' apply rights changed
 
 ### PER-110 (other_date_general)
 
-| file_id | kind | FY | Period | Eff. date | FY from | Period from | Token | Disagrees |
-|---|---|---|---|---|---|---|---|---|
-| 1KZaW9KTbik4wERxZD4iMJyFovSh310SZ | - | 2021 | q3 |  | folder | folder | 08.15.2021 |  |
-| 1oB7-YV9hH6POumgljZ31UNOeiDEMKEo_ | - | 2021 | q2 |  | folder | folder | 05.03.2021 |  |
-| 1wVw6Gmj2EEiILgc4neVwI02qFUqan6kL | template | 2025 |  |  | name |  | 20250616 |  |
-| 1DUQ6IZRodJRpd98i5yivOUiDVVQvOYtP | - | 2013 | q4 |  | folder | folder | 2013.10.25 |  |
-| 13KwJ7K8vlUq3CwuetHYnN6HhyX8vKDiO | - | 2026 | q3 |  | folder | folder | 2026-07-07 |  |
-| 1FiWaIu0JSN8MULv6Zd42hOIg1P3hMqtL | - | 2026 | q4 |  | folder | name | 10_13_2026 |  |
-| 1KT3ra7ljLA_0719_iPhpdF832OCdNarC | - | 2024 | q3 |  | folder | name | 08.24.2024 |  |
-| 1Pj0E3gHd6Zc8KQ1iCgr7h4qJfhJg2QP2 | - | 2025 | q2 |  | name | name | 4-18-2025 |  |
-| 1FKmnCVaExQbIIqkU-j2xj-Q7XHl5IHWp | - | 2026 | q4 |  | folder | folder | 2026.11.10 | catalog_period |
-| 1EUvol3Zw3FCb58aWxjq4hXGgD4z7kni5 | correspondence | 2018 | q3 |  | folder | name | 2018.08.16 |  |
-| 1PbiGyfksZFNSdYDa7317Y_HBmwqPUq3Y | - | 2024 | q4 |  | name | name | 2024.12.23 |  |
-| 1aj42iStFcO4VgSAqUQPK1lqmMvdv0vRZ | - | 2026 | q4 |  | folder | folder | 2026.11.10 |  |
-| 15goLqRMOrK6efZUApP3_5zayGyyFZtVU | - | 2022 | q2 |  | folder | name | 2022.04.15 |  |
-| 1tQJ7KB0T8MBF5W6b-r29_2Fu43oC585d | - | 2026 | q2 |  | folder | name | 04.24.2026 |  |
-| 1mRWtaCvR-odek_qEyYn-JlG10Lj8RVA3 | - | 2026 | q1 |  | name | name | 20260102 |  |
-| 1o2oz291yWOLai8nq3z-7zKoxUg6yHv81 | - | 2023 | q3 |  | folder | name | 08.24.2023 |  |
-| 1h3EInp6wfXBJt9gTzIF0EFwseIb0CNKs | legal_agreement | 2010 | q3 |  | folder | folder | 2010.7.1 |  |
-| 1xyAC-cmC0foqK9pPJi5983sP7YnBZDvG | - | 2026 | q3 |  | folder | folder | 2026-09-28 |  |
-| 15vSEkunZub_mGwYoW--a3ORm3bBxo0w8 | legal_agreement | 2025 | q3 |  | name | name | 09.01.2025 |  |
-| 14dNAu-SaZlfIhw_R2sEtK_HlDfxuF-ql | - | 2013 | q3 |  | folder | folder | 2013.07.22 |  |
-| 1HutoYKjTBfPxN9DdncDzCEbdtDqTUjiN | - | 2007 | q2 |  | name | name | June 1, 2007 |  |
-| 1yvPnDckN4EoWo-pQD3kU_5QIvajgr69H | lpa | 2021 |  |  | name |  | 8.13.21 |  |
-| 1_JpPSpx8uIfqqGZgoihs-q_jT62so2Lq | - | 2026 | q3 |  | folder | name | 07.16.2026 |  |
-| 1Ymmo52_MNy4z5tJW1_cdfOH6k_A2K_bw | - | 2026 | q2 |  | folder | name | 06-29-2026 |  |
-| 1ayAIncr1-OrqE2MYD6IPyZz8id3OGpnv | fund_analysis | 2025 | q1 |  | folder | folder | 2025-03-03 |  |
+(no documents)
 
 ### PER-111 (no_kind_period)
 

@@ -34,7 +34,8 @@ R-073 (PER-073) monthly kinds (bank_stmt, invoice, receipt, payroll): Period = q
 R-074 (PER-074) event kinds (capital_call_notice, distribution_notice, wire_confirmation, escrow_notice): Period = quarter of
   the event date (name, else page 1); Effective date = the full date when one is found. Undated -> blank + review lane.
 Out by design (Period blank): LPA + amendments, operating agreements, side letters, subscription docs, PPMs, NDAs, W-9/W-8,
-  policies, templates, formation filings, vendor contracts. Fiscal year is still filled.
+  policies, templates, formation filings, vendor contracts, legal agreements (+ amendments). Fiscal year is still filled.
+PER-110 (dates on other kinds) is stored INACTIVE (2026-12-01, pending Ryan); PER-111 stays active.
 
 Runs after every derive (apply_derive_wo02 -> nightly_step): ops.build_documents resets fiscal_year_auto /
 fiscal_quarter_auto / period_type_auto / tax_year_auto from the rules each night, so this pass re-applies; the fields it
@@ -55,7 +56,8 @@ MONTHLY = {"bank_stmt", "invoice", "receipt", "payroll"}
 STATEMENT = {"bank_stmt"}
 EVENT = {"capital_call_notice", "distribution_notice", "wire_confirmation", "escrow_notice"}
 OUT = {"lpa", "lpa_amendment", "operating_agreement", "operating_agreement_amendment", "side_letter", "subscription_agreement",
-       "ppm", "nda", "w9_w8", "policy", "template", "formation_filing", "vendor_contract"}
+       "ppm", "nda", "w9_w8", "policy", "template", "formation_filing", "vendor_contract",
+       "legal_agreement"}       # coordinator 2026-12-01: legal agreements (and their amendments: same kind) get no Period
 # 12/31 means Q4 (not FY) for these: quarterly reporting kinds + monthly + event kinds
 Q4_KINDS = {"capital_statement", "quarterly_report", "valuation_memo", "cap_table", "409a", "fund_analysis", "journal_import",
             "board_materials"} | MONTHLY | EVENT

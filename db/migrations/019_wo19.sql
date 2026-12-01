@@ -70,7 +70,7 @@ INSERT INTO ops.decomposition_rule (rule_id, version, field, applies_to, pattern
  ('PER-109', 1, 'period', 'content', '{"engine": "period_wo19", "ruling": "R-071", "family": "effective_date", "sources": ["effective_date"]}',
   'PER-109', 5, true, 'CAT-WO-19 R-071: the document''s effective date, last source', false, false),
  ('PER-110', 1, 'period', 'content', '{"engine": "period_wo19", "ruling": "R-072", "family": "other_date_general", "sources": ["folder_path", "name"]}',
-  'PER-110', 5, true, 'CAT-WO-19 R-072 widening: any other full date on any other kind (or no kind) -> quarter of its month', false, false),
+  'PER-110', 5, false, 'CAT-WO-19 R-072 widening: any other full date on any other kind (or no kind) -> quarter of its month. Stored INACTIVE 2026-12-01 (pending Ryan)', false, false),
  ('PER-111', 1, 'period', 'content', '{"engine": "period_wo19", "ruling": "R-072", "family": "no_kind_period"}',
   'PER-111', 5, true, 'CAT-WO-19: documents with no kind get a Period too (inactive: fiscal year only)', false, false)
 ON CONFLICT (rule_id, version) DO NOTHING;
