@@ -7,4 +7,6 @@ UPDATE ops.decomposition_rule
        notes = 'CAT-WO-16 v2 (R-068 ruled by Ryan 2026-11-26): v1 + a delimited 4-digit token in the file name (date-shaped runs '
                'skipped) + the last 4 of a longer account number after an account cue on page 1.'
  WHERE rule_id = 'BANK-L4' AND version = 2;
+-- v2 replaces v1 (kept for history, inactive)
+UPDATE ops.decomposition_rule SET active = false WHERE rule_id = 'BANK-L4' AND version = 1 AND active;
 COMMIT;
